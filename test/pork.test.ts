@@ -88,4 +88,29 @@ describe("hasPork", () => {
     expect(hasPork({ title: "Toast" })).toBe(false);
     expect(hasPork({ title: "Toast", ingredients: null })).toBe(false);
   });
+
+  it("catches pork written as a string ingredient line", () => {
+    expect(hasPork({ title: "Sunday Pasta", ingredients: ["100g pancetta"] })).toBe(true);
+    expect(hasPork({ title: "BLT", ingredients: ["crispy bacon"] })).toBe(true);
+  });
+
+  it("catches pork when ingredients is a lone string", () => {
+    expect(hasPork({ title: "Carbonara", ingredients: "guanciale" })).toBe(true);
+  });
+
+  it("does not treat a pork-free string line as pork", () => {
+    expect(hasPork({ title: "Stew", ingredients: ["graham crackers"] })).toBe(false);
+    expect(hasPork({ title: "Stew", ingredients: "chicken stock" })).toBe(false);
+  });
+
+  it("catches pork on a single ingredient object (not wrapped in an array)", () => {
+    expect(hasPork({ title: "Pasta", ingredients: { name: "bacon", original: "100g bacon" } })).toBe(
+      true,
+    );
+  });
+
+  it("does not throw on null or junk ingredient entries", () => {
+    expect(hasPork({ title: "Toast", ingredients: [null, { name: "egg" }] })).toBe(false);
+    expect(hasPork({ title: "Toast", ingredients: [null, "bacon"] })).toBe(true);
+  });
 });

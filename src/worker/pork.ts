@@ -54,18 +54,45 @@ export function textHasPork(text: string | null | undefined): boolean {
   return PORK_RE.test(text);
 }
 
+interface NamedIngredient {
+  name?: unknown;
+  original?: unknown;
+}
+
 interface PorkCheckable {
   title?: string | null;
-  ingredients?: { name?: string; original?: string }[] | null;
+  /** Object lines, string lines, or a single string — JSON from clients varies. */
+  ingredients?: unknown;
+}
+
+function namedIngredientHasPork(ing: NamedIngredient): boolean {
+  return (
+    (typeof ing.name === "string" && textHasPork(ing.name)) ||
+    (typeof ing.original === "string" && textHasPork(ing.original))
+  );
+}
+
+/** True when one ingredient value (object, string, or junk) mentions pork. */
+function ingredientHasPork(ing: unknown): boolean {
+  if (typeof ing === "string") return textHasPork(ing);
+  if (ing && typeof ing === "object") return namedIngredientHasPork(ing as NamedIngredient);
+  return false;
 }
 
 /** Checks a recipe's title and every ingredient line. */
 export function hasPork(recipe: PorkCheckable): boolean {
   if (textHasPork(recipe.title)) return true;
-  for (const ing of recipe.ingredients ?? []) {
-    if (textHasPork(ing.name) || textHasPork(ing.original)) return true;
+  const ings = recipe.ingredients;
+  if (ings == null) return false;
+  // Strings are iterable by character; treat a lone string as one line.
+  if (typeof ings === "string") return textHasPork(ings);
+  if (Array.isArray(ings)) {
+    for (const ing of ings) {
+      if (ingredientHasPork(ing)) return true;
+    }
+    return false;
   }
-  return false;
+  return ingredientHasPork(ings);
 }
 
 /** Comma-separated list for Spoonacular's excludeIngredients parameter. */
