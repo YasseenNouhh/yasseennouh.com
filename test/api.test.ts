@@ -279,6 +279,18 @@ describe("pork", () => {
     expect(status).toBe(422);
   });
 
+  it("refuses to save pork written as a string ingredient line", async () => {
+    const { status } = await api("/api/admin/recipes", {
+      method: "POST",
+      headers: admin,
+      body: JSON.stringify({
+        title: "Sunday Pasta",
+        ingredients: ["100g pancetta"],
+      }),
+    });
+    expect(status).toBe(422);
+  });
+
   it("still saves recipes that merely look porky", async () => {
     const id = await makeRecipe({
       title: "Hamburger with Graham Crumb",
